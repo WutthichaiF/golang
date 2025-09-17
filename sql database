@@ -1,0 +1,47 @@
+
+-- DROP TABLE IF EXISTS review_likes, reviews, products, users CASCADE;
+
+CREATE EXTENSION IF NOT EXISTS citext;
+
+CREATE TABLE users (
+  id            SERIAL PRIMARY KEY,
+  first_name    VARCHAR(100) NOT NULL,
+  last_name     VARCHAR(100) NOT NULL,
+  email         CITEXT UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE products (
+  id          SERIAL PRIMARY KEY,
+  name        VARCHAR(255) NOT NULL,
+  description TEXT,
+  price_cents INT NOT NULL CHECK (price_cents >= 0),
+  image_url   TEXT,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_reviews_product_created ON reviews(product_id, created_at DESC);
+CREATE INDEX idx_reviews_user_created    ON reviews(user_id, created_at DESC);
+
+CREATE TABLE review_likes (
+  user_id    INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  review_id  INT NOT NULL REFERENCES reviews(id) ON DELETE CASCADE,
+  is_like    BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, review_id)
+);
+
+CREATE INDEX idx_review_likes_review_id ON review_likes(review_id);
+
+
+INSERT INTO users (id, first_name, last_name, email, password_hash)
+VALUES (1, 'Seed', 'User', 'seed@example.com', 'dummy')
+ON CONFLICT (id) DO NOTHING;
+
+INSERT INTO products (name, description, price_cents, image_url)
+VALUES ('AirPods Pro', 'ANC', 79900, NULL)
+RETURNING id;  
+
+
+

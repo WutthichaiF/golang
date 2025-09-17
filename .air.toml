@@ -1,0 +1,12 @@
+# Run package main ที่อยู่ในโฟลเดอร์ ./cmd
+root = "."
+tmp_dir = "tmp"
+
+[build]
+# ชี้ไปยังโฟลเดอร์ที่มี package main (กรณีนี้คือ ./cmd)
+cmd = "go build -o ./tmp/main.exe ./cmd"
+bin = "tmp/main.exe"
+
+# ให้ Air rebuild เมื่อไฟล์เหล่านี้เปลี่ยน
+include_ext = ["go", "yaml", "toml"]
+exclude_dir = ["tmp", "vendor", "node_modules", ".git"]

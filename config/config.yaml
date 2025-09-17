@@ -1,0 +1,6 @@
+server:
+  name: "<dbname>"
+  port: "4000"
+
+db:
+  url: "host=localhost port=5432 user=<user?> password=<pass?> dbname=<dbname> sslmode=disable"
